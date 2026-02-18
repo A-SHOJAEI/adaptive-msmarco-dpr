@@ -1,0 +1,17 @@
+.venv/
+__pycache__/
+*.pyc
+*.pyo
+data/raw/
+data/processed/
+artifacts/
+.cache/
+*.egg-info/
+dist/
+build/
+_autopilot/
+run_summary.json
+scaffold_last_message.txt
+readme_last_message.txt
+project_plan.json
+run.log

@@ -1,0 +1,53 @@
+project:
+  name: adaptive-msmarco-dpr
+  baseline_description: "BM25 over full corpus (rank_bm25) evaluated on the same dev queries/qrels."
+  ablation_description: "Static negatives only (single pre-mined negative set; no refresh)."
+
+paths:
+  raw_dir: data/raw
+  processed_dir: data/processed
+  artifacts_dir: artifacts
+
+data:
+  source: msmarco
+  extract_archives: true
+  force_download: false
+  max_train_triples: 300000
+
+model:
+  encoder_type: hf
+  hf_model_name: sentence-transformers/all-MiniLM-L6-v2
+  max_length: 256
+
+training:
+  seed: 42
+  deterministic: true
+  device: cuda
+  num_steps: 12000
+  batch_size: 64
+  learning_rate: 0.00002
+  weight_decay: 0.01
+  grad_clip_norm: 1.0
+  temperature: 0.05
+  log_every: 100
+  refresh_every_steps: 1000
+  negative_pool_size: 200
+  max_passages_for_training: 120000
+  curriculum:
+    start_rank: 80
+    end_rank: 10
+    margin: 0.05
+  runs:
+    - name: adaptive_hard_negatives
+      mode: adaptive
+    - name: static_negatives_only
+      mode: static
+
+evaluation:
+  top_k: 100
+  max_passages: 0
+  bootstrap_resamples: 10000
+  metrics_k:
+    mrr: 10
+    ndcg: 10
+    recall: [50, 100]
